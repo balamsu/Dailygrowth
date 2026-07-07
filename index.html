@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain² — 1% better every day</title>
+<meta name="theme-color" content="#4353D9">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brain²">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EFF2F6; --card: #FFFFFF; --ink: #1C2431; --muted: #67717F;
+    --line: #DDE3EA; --indigo: #4353D9; --indigo-soft: #E8EAFB;
+    --amber: #E8A33D; --amber-soft: #FBF0DC; --green: #2F9E6E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    padding: 28px clamp(14px, 4vw, 48px) 64px;
+  }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; margin: 0 0 4px; line-height: 1; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .compound { font-family: 'IBM Plex Mono', monospace; color: var(--indigo); background: var(--indigo-soft); padding: 1px 6px; border-radius: 6px; font-weight: 500; }
+  #curve { width: 180px; height: 72px; flex: none; }
+  .curve-label { font-size: 10px; fill: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 7px 16px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; transition: all .15s ease; }
+  .tab:hover { border-color: var(--indigo); color: var(--indigo); }
+  .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); align-items: start; }
+  .grid.single { grid-template-columns: 1fr; }
+  .span2 { grid-column: 1 / -1; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; }
+  .card.focus { border-top: 3px solid var(--amber); }
+  h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+  input, textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+    font: inherit; font-size: 14px; color: var(--ink); background: #FBFCFE; margin-bottom: 8px;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--indigo-soft); border-color: var(--indigo); }
+  .focus-input { border-color: var(--amber); background: var(--amber-soft); font-size: 15px; }
+  textarea { min-height: 80px; resize: vertical; }
+  select { max-width: 160px; }
+  .search { max-width: 220px; margin: 0; }
+  .deadline { max-width: 160px; }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row.between { justify-content: space-between; margin-bottom: 10px; }
+  .row input, .row select { flex: 1; margin-bottom: 0; min-width: 140px; }
+  .row .deadline { flex: none; }
+
+  .btn { border: none; background: var(--indigo); color: #fff; font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 8px; cursor: pointer; flex: none; transition: background .15s ease; }
+  .btn:hover { background: #3543BB; }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn.ghost:hover { color: #A03030; border-color: #A03030; }
+
+  ul.list { list-style: none; margin: 10px 0 0; padding: 0; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .item:last-child { border-bottom: none; }
+  .item.stale { opacity: .8; }
+  label.check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  label.check input { width: 16px; height: 16px; accent-color: var(--indigo); cursor: pointer; margin: 0; }
+  .done { text-decoration: line-through; color: var(--muted); }
+  .divider { margin: 14px 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .streak { font-size: 12px; color: var(--amber); white-space: nowrap; font-family: 'IBM Plex Mono', monospace; }
+  .x { border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 2px 6px; border-radius: 6px; flex: none; }
+  .x:hover { color: #A03030; background: #FDECEC; }
+
+  .habit-table { margin-top: 14px; overflow-x: auto; }
+  .habit-head, .habit-row { display: grid; grid-template-columns: minmax(140px, 1fr) repeat(7, 34px) 30px; align-items: center; gap: 4px; padding: 6px 0; }
+  .habit-row { border-top: 1px solid var(--line); }
+  .daylab { font-size: 11px; color: var(--muted); text-align: center; font-family: 'IBM Plex Mono', monospace; }
+  .habit-name { font-size: 14px; padding-right: 8px; }
+  .dot { width: 24px; height: 24px; margin: 0 auto; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; cursor: pointer; transition: all .12s ease; padding: 0; }
+  .dot:hover { border-color: var(--indigo); }
+  .dot.on { background: var(--indigo); border-color: var(--indigo); }
+
+  ul.notes { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+  .note { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .note-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .note-top strong { font-size: 14px; margin-right: auto; }
+  .note-body { margin: 6px 0 0; font-size: 13px; white-space: pre-wrap; }
+  .date { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .pill { font-size: 11px; padding: 2px 9px; border-radius: 999px; background: var(--indigo-soft); color: var(--indigo); }
+  .tag-idea { background: var(--amber-soft); color: #A9741F; }
+  .tag-reference { background: #E4F3EC; color: var(--green); }
+  .tag-question { background: #F3E8FA; color: #7B3FA0; }
+
+  ul.projects { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 14px; }
+  .project { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stages { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0; }
+  .stage { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+  .stage.hit { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+  .stage.now { background: var(--indigo); color: #fff; }
+
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 8px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: #FBFCFE; }
+  .stat-n { font-size: 26px; font-weight: 500; color: var(--indigo); font-family: 'IBM Plex Mono', monospace; }
+  .stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tools-row { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+  .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cal-head .btn { padding: 6px 12px; }
+  .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: center; margin-bottom: 4px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-cell { position: relative; min-height: 54px; border: 1px solid var(--line); border-radius: 8px; background: #FBFCFE; cursor: pointer; font: inherit; padding: 4px 5px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cal-cell:hover { border-color: var(--indigo); }
+  .cal-cell.other { opacity: .35; }
+  .cal-cell.today .cal-num { background: var(--ink); color: #fff; border-radius: 6px; padding: 0 5px; }
+  .cal-cell.sel { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--indigo-soft); }
+  .cal-num { font-size: 12px; }
+  .cal-focus { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+  .cal-dots { display: flex; gap: 3px; margin-top: auto; }
+  .cdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .cdot.indigo { background: var(--indigo); } .cdot.green { background: var(--green); }
+  .cdot.purple { background: #7B3FA0; } .cdot.red { background: #C0392B; } .cdot.amber { background: var(--amber); }
+  .cal-panel { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 12px; align-items: center; }
+  .cal-legend span { display: flex; gap: 5px; align-items: center; }
+  .deadline-warn { color: #C0392B; }
+  @media (max-width: 520px) { .cal-cell { min-height: 44px; } }
+
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Brain² · your operating system for small daily wins</div>
+    <h1>Day <span class="mono" id="dayNum">1</span></h1>
+    <div class="sub">1% better each day compounds to <span class="compound" id="compoundVal">×1.01</span> so far — and ×37.8 in a year.</div>
+  </div>
+  <svg id="curve" viewBox="0 0 180 72" role="img" aria-label="Compound growth curve"></svg>
+</header>
+
+<nav id="tabs"></nav>
+<main id="main" class="grid"></main>
+
+<script>
+"use strict";
+
+// ————— storage —————
+const KEY = "brain2:state";
+const EMPTY = { start: todayKey(), focus: {}, tasks: [], habits: [], notes: [], projects: [], events: [] };
+const STATUSES = ["Planning", "Researching", "Drafting", "Reviewing", "Done"];
+
+let state = load();
+let tab = "today";
+let noteQuery = "";
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? Object.assign({}, EMPTY, JSON.parse(raw)) : structuredClone(EMPTY);
+  } catch { return structuredClone(EMPTY); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { alert("Couldn't save — your browser may be blocking storage (private mode?)."); }
+  render();
+}
+
+// ————— date helpers —————
+function todayKey() { return dateKey(new Date()); }
+function dateKey(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function lastNDays(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(dateKey(d)); }
+  return out;
+}
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function streak(habit, today) {
+  let count = 0; const d = new Date(today);
+  if (!habit.history[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while (habit.history[dateKey(d)]) { count++; d.setDate(d.getDate() - 1); }
+  return count;
+}
+
+// ————— header —————
+function renderHeader() {
+  const today = todayKey();
+  const day = Math.floor((new Date(today) - new Date(state.start)) / 86400000) + 1;
+  document.getElementById("dayNum").textContent = day;
+  document.getElementById("compoundVal").textContent = "×" + Math.pow(1.01, day).toFixed(2);
+
+  const W = 180, H = 72, horizon = Math.max(60, day + 10);
+  let pts = [];
+  for (let i = 0; i <= 60; i++) { const n = (i / 60) * horizon; pts.push([i / 60, Math.pow(1.01, n)]); }
+  const maxV = pts[pts.length - 1][1];
+  const path = pts.map(([x, v], i) => {
+    const px = (x * W).toFixed(1);
+    const py = (H - ((v - 1) / (maxV - 1)) * (H - 8) - 4).toFixed(1);
+    return (i === 0 ? "M" : "L") + px + "," + py;
+  }).join(" ");
+  const youX = (day / horizon) * W;
+  const youV = Math.pow(1.01, day);
+  const youY = H - ((youV - 1) / (maxV - 1)) * (H - 8) - 4;
+  document.getElementById("curve").innerHTML =
+    '<path d="' + path + '" fill="none" stroke="var(--indigo)" stroke-width="2"/>' +
+    '<line x1="0" y1="' + (H - 4) + '" x2="' + W + '" y2="' + (H - 4) + '" stroke="var(--line)" stroke-width="1"/>' +
+    '<circle cx="' + youX + '" cy="' + youY + '" r="4" fill="var(--amber)"/>' +
+    '<text x="' + Math.min(youX + 6, W - 42) + '" y="' + Math.max(youY - 6, 10) + '" class="curve-label">you</text>';
+}
+
+// ————— tabs —————
+const TABS = [["today","Today"],["habits","Habits"],["notes","Research"],["projects","Reports"],["calendar","Calendar"],["review","Review"]];
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = TABS.map(([id, label]) =>
+    '<button class="tab ' + (tab === id ? "active" : "") + '" onclick="setTab(\'' + id + '\')">' + label + '</button>'
+  ).join("");
+}
+function setTab(id) { tab = id; render(); }
+
+// ————— views —————
+function render() {
+  renderHeader(); renderTabs();
+  const main = document.getElementById("main");
+  main.className = (tab === "today" || tab === "notes") ? "grid" : "grid single";
+  if (tab === "today") main.innerHTML = viewToday();
+  if (tab === "habits") main.innerHTML = viewHabits();
+  if (tab === "notes") main.innerHTML = viewNotes();
+  if (tab === "projects") main.innerHTML = viewProjects();
+  if (tab === "calendar") main.innerHTML = viewCalendar();
+  if (tab === "review") main.innerHTML = viewReview();
+}
+
+function viewToday() {
+  const today = todayKey();
+  const focus = state.focus[today] || "";
+  const todayTasks = state.tasks.filter(t => t.date === today);
+  const older = state.tasks.filter(t => t.date !== today && !t.done);
+
+  const taskRow = (t, stale) =>
+    '<li class="item' + (stale ? " stale" : "") + '"><label class="check">' +
+    '<input type="checkbox" ' + (t.done ? "checked" : "") + ' onchange="toggleTask(\'' + t.id + '\')">' +
+    '<span class="' + (t.done ? "done" : "") + '">' + esc(t.text) + '</span></label>' +
+    '<button class="x" aria-label="Delete task" onclick="removeTask(\'' + t.id + '\')">×</button></li>';
+
+  return `
+  <section class="card focus">
+    <h2>Today's 1%</h2>
+    <p class="hint">One small thing you'll do slightly better than yesterday. Just one.</p>
+    <input class="focus-input" value="${esc(focus)}" placeholder="e.g. Read 5 pages before opening email"
+      onchange="setFocus(this.value)">
+  </section>
+
+  <section class="card">
+    <h2>Tasks</h2>
+    <div class="row">
+      <input id="taskInput" placeholder="Add a task for today" onkeydown="if(event.key==='Enter')addTask()">
+      <button class="btn" onclick="addTask()">Add</button>
+    </div>
+    ${todayTasks.length === 0 && older.length === 0 ? '<p class="empty">No tasks yet. Add the first one above.</p>' : ""}
+    <ul class="list">${todayTasks.map(t => taskRow(t, false)).join("")}</ul>
+    ${older.length ? '<div class="divider">Carried over</div><ul class="list">' + older.map(t => taskRow(t, true)).join("") + "</ul>" : ""}
+  </section>
+
+  <section class="card">
+    <h2>Habits today</h2>
+    ${state.habits.length === 0 ? '<p class="empty">No habits yet — set them up in the Habits tab.</p>' :
+      '<ul class="list">' + state.habits.map(h =>
+        '<li class="item"><label class="check">' +
+        '<input type="checkbox" ' + (h.history[today] ? "checked" : "") + ' onchange="toggleHabitToday(\'' + h.id + '\')">' +
+        '<span class="' + (h.history[today] ? "done" : "") + '">' + esc(h.name) + '</span></label>' +
+        '<span class="streak">' + streak(h, today) + 'd streak</span></li>'
+      ).join("") + "</ul>"}
+  </section>`;
+}
+
+function viewHabits() {
+  const today = todayKey();
+  const week = lastNDays(7);
+  return `
+  <section class="card">
+    <h2>Habit tracker</h2>
+    <p class="hint">Keep it small: two-minute versions of the habit you want. Consistency beats intensity.</p>
+    <div class="row">
+      <input id="habitInput" placeholder="e.g. Write 100 words · Walk 10 min · Review notes" onkeydown="if(event.key==='Enter')addHabit()">
+      <button class="btn" onclick="addHabit()">Add habit</button>
+    </div>
+    ${state.habits.length === 0 ? '<p class="empty">Your first habit goes here.</p>' : `
+    <div class="habit-table">
+      <div class="habit-head"><span></span>${week.map(d => '<span class="daylab">' + d.slice(8) + "</span>").join("")}<span></span></div>
+      ${state.habits.map(h => '<div class="habit-row">' +
+        '<span class="habit-name">' + esc(h.name) + ' <span class="streak">' + streak(h, today) + 'd</span></span>' +
+        week.map(d => '<button class="dot' + (h.history[d] ? " on" : "") + '" aria-label="' + esc(h.name) + ' on ' + d + '" onclick="toggleHabitDay(\'' + h.id + "','" + d + '\')"></button>').join("") +
+        '<button class="x" aria-label="Delete habit" onclick="removeHabit(\'' + h.id + '\')">×</button></div>'
+      ).join("")}
+    </div>`}
+  </section>`;
+}
+
+function viewNotes() {
+  const shown = state.notes.filter(n =>
+    (n.title + " " + n.body + " " + n.tag).toLowerCase().includes(noteQuery.toLowerCase()));
+  return `
+  <section class="card">
+    <h2>Capture</h2>
+    <p class="hint">Get it out of your head fast — refine later. That's the whole second-brain trick.</p>
+    <input id="noteTitle" placeholder="Title">
+    <textarea id="noteBody" placeholder="Finding, quote, source, idea…"></textarea>
+    <div class="row">
+      <select id="noteTag">
+        <option value="research">research</option><option value="idea">idea</option>
+        <option value="reference">reference</option><option value="question">question</option>
+      </select>
+      <button class="btn" onclick="addNote()">Save note</button>
+    </div>
+  </section>
+
+  <section class="card span2">
+    <div class="row between">
+      <h2>Notes (${state.notes.length})</h2>
+      <input class="search" value="${esc(noteQuery)}" placeholder="Search notes…" oninput="noteQuery=this.value;renderNotesOnly()">
+    </div>
+    <div id="notesList">${notesListHTML(shown)}</div>
+  </section>`;
+}
+function notesListHTML(shown) {
+  if (shown.length === 0)
+    return '<p class="empty">' + (state.notes.length === 0 ? "Nothing captured yet." : "No notes match that search.") + "</p>";
+  return '<ul class="notes">' + shown.map(n =>
+    '<li class="note"><div class="note-top"><strong>' + esc(n.title) + "</strong>" +
+    '<span class="pill tag-' + n.tag + '">' + n.tag + "</span>" +
+    '<span class="date">' + n.date + "</span>" +
+    '<button class="x" aria-label="Delete note" onclick="removeNote(\'' + n.id + '\')">×</button></div>' +
+    (n.body ? '<p class="note-body">' + esc(n.body) + "</p>" : "") + "</li>"
+  ).join("") + "</ul>";
+}
+function renderNotesOnly() {
+  const shown = state.notes.filter(n =>
+    (n.title + " " + n.body + " " + n.tag).toLowerCase().includes(noteQuery.toLowerCase()));
+  document.getElementById("notesList").innerHTML = notesListHTML(shown);
+}
+
+function viewProjects() {
+  return `
+  <section class="card">
+    <h2>Reports &amp; writing</h2>
+    <p class="hint">Every project needs exactly one next action. If you can't name it, that's the blocker.</p>
+    <div class="row">
+      <input id="projInput" placeholder="e.g. Q3 market analysis report" onkeydown="if(event.key==='Enter')addProject()">
+      <button class="btn" onclick="addProject()">Add project</button>
+    </div>
+    ${state.projects.length === 0 ? '<p class="empty">No projects yet.</p>' :
+    '<ul class="projects">' + state.projects.map(p => {
+      const idx = STATUSES.indexOf(p.status);
+      return '<li class="project"><div class="note-top"><strong class="' + (p.status === "Done" ? "done" : "") + '">' + esc(p.name) + "</strong>" +
+      '<button class="x" aria-label="Delete project" onclick="removeProject(\'' + p.id + '\')">×</button></div>' +
+      '<div class="stages">' + STATUSES.map((s, i) =>
+        '<button class="stage' + (i <= idx ? " hit" : "") + (s === p.status ? " now" : "") + '" onclick="setStatus(\'' + p.id + "','" + s + '\')">' + s + "</button>").join("") + "</div>" +
+      '<div class="row">' +
+      '<input value="' + esc(p.next) + '" placeholder="Next action (one concrete step)" onchange="setNext(\'' + p.id + '\',this.value)">' +
+      '<input class="deadline" type="date" value="' + esc(p.deadline) + '" onchange="setDeadline(\'' + p.id + '\',this.value)">' +
+      "</div></li>";
+    }).join("") + "</ul>"}
+  </section>`;
+}
+
+function viewReview() {
+  const week = lastNDays(7);
+  const cells = state.habits.length * 7;
+  const hits = state.habits.reduce((s, h) => s + week.filter(d => h.history[d]).length, 0);
+  const pct = cells ? Math.round((hits / cells) * 100) : 0;
+  const weekTasks = state.tasks.filter(t => week.includes(t.date));
+  const doneTasks = weekTasks.filter(t => t.done).length;
+  const weekNotes = state.notes.filter(n => week.includes(n.date)).length;
+  const focusDays = week.filter(d => (state.focus[d] || "").trim()).length;
+  const active = state.projects.filter(p => p.status !== "Done").length;
+  const shipped = state.projects.filter(p => p.status === "Done").length;
+
+  const stats = [
+    [pct + "%", "habit consistency this week"],
+    [doneTasks + "/" + weekTasks.length, "tasks completed this week"],
+    [String(weekNotes), "notes captured this week"],
+    [focusDays + "/7", "days with a 1% focus set"],
+    [String(active), "reports in progress"],
+    [String(shipped), "reports shipped"],
+  ];
+  return `
+  <section class="card">
+    <h2>Weekly review</h2>
+    <p class="hint">Don't judge the week — read it. What worked? What gets 1% easier next week?</p>
+    <div class="stats">${stats.map(([n, l]) => '<div class="stat"><div class="stat-n">' + n + '</div><div class="stat-l">' + l + "</div></div>").join("")}</div>
+    <div class="tools-row">
+      <button class="btn ghost" onclick="exportData()">Export backup</button>
+      <button class="btn ghost" onclick="importData()">Import backup</button>
+      <button class="btn ghost" onclick="resetAll()">Reset all data</button>
+    </div>
+  </section>`;
+}
+
+// ————— actions —————
+function setFocus(v) { state.focus[todayKey()] = v; save(); }
+function addTask() {
+  const el = document.getElementById("taskInput"); const t = el.value.trim(); if (!t) return;
+  state.tasks.unshift({ id: uid(), text: t, done: false, date: todayKey() }); save();
+}
+function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; save(); } }
+function removeTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); save(); }
+function toggleHabitToday(id) { toggleHabitDay(id, todayKey()); }
+function toggleHabitDay(id, day) {
+  const h = state.habits.find(x => x.id === id); if (!h) return;
+  h.history[day] = !h.history[day]; if (!h.history[day]) delete h.history[day]; save();
+}
+function addHabit() {
+  const el = document.getElementById("habitInput"); const n = el.value.trim(); if (!n) return;
+  state.habits.push({ id: uid(), name: n, history: {} }); save();
+}
+function removeHabit(id) { state.habits = state.habits.filter(x => x.id !== id); save(); }
+function addNote() {
+  const title = document.getElementById("noteTitle").value.trim();
+  const body = document.getElementById("noteBody").value.trim();
+  const tag = document.getElementById("noteTag").value;
+  if (!title && !body) return;
+  state.notes.unshift({ id: uid(), title: title || "Untitled", body, tag, date: todayKey() }); save();
+}
+function removeNote(id) { state.notes = state.notes.filter(x => x.id !== id); save(); }
+function addProject() {
+  const el = document.getElementById("projInput"); const n = el.value.trim(); if (!n) return;
+  state.projects.push({ id: uid(), name: n, status: "Planning", next: "", deadline: "" }); save();
+}
+function setStatus(id, s) { const p = state.projects.find(x => x.id === id); if (p) { p.status = s; save(); } }
+function setNext(id, v) { const p = state.projects.find(x => x.id === id); if (p) { p.next = v; save(); } }
+function setDeadline(id, v) { const p = state.projects.find(x => x.id === id); if (p) { p.deadline = v; save(); } }
+function removeProject(id) { state.projects = state.projects.filter(x => x.id !== id); save(); }
+function resetAll() {
+  if (!confirm("Erase everything and start fresh?")) return;
+  state = structuredClone(EMPTY); state.start = todayKey(); save();
+}
+
+// ————— calendar —————
+let calCursor = new Date(); calCursor.setDate(1);
+let selDay = todayKey();
+
+function dayInfo(dk) {
+  return {
+    tasks: state.tasks.filter(t => t.date === dk),
+    habitsDone: state.habits.filter(h => h.history[dk]).length,
+    focus: (state.focus[dk] || "").trim(),
+    events: (state.events || []).filter(e => e.date === dk),
+    deadlines: state.projects.filter(p => p.deadline === dk),
+  };
+}
+
+function viewCalendar() {
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const monthName = calCursor.toLocaleString("default", { month: "long" });
+  const offset = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const weeks = Math.ceil((offset + daysInMonth) / 7);
+  const today = todayKey();
+
+  let cells = "";
+  for (let i = 0; i < weeks * 7; i++) {
+    const dnum = i - offset + 1;
+    const d = new Date(y, m, dnum);
+    const dk = dateKey(d);
+    const other = dnum < 1 || dnum > daysInMonth;
+    const info = dayInfo(dk);
+    const dots =
+      (info.habitsDone ? '<span class="cdot indigo"></span>' : "") +
+      (info.tasks.length ? '<span class="cdot green"></span>' : "") +
+      (info.events.length ? '<span class="cdot purple"></span>' : "") +
+      (info.deadlines.length ? '<span class="cdot red"></span>' : "");
+    cells += '<button class="cal-cell' + (other ? " other" : "") + (dk === today ? " today" : "") + (dk === selDay ? " sel" : "") +
+      '" aria-label="' + dk + '" onclick="selectDay(\'' + dk + '\')">' +
+      '<span class="cal-num mono">' + d.getDate() + '</span>' +
+      (info.focus ? '<span class="cal-focus"></span>' : "") +
+      '<span class="cal-dots">' + dots + '</span></button>';
+  }
+
+  return '<section class="card">' +
+    '<div class="cal-head"><h2>' + monthName + ' ' + y + '</h2>' +
+    '<div class="row">' +
+    '<button class="btn ghost" aria-label="Previous month" onclick="calShift(-1)">&#8249;</button>' +
+    '<button class="btn ghost" onclick="calToday()">Today</button>' +
+    '<button class="btn ghost" aria-label="Next month" onclick="calShift(1)">&#8250;</button>' +
+    '</div></div>' +
+    '<div class="cal-week">' + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w => "<span>" + w + "</span>").join("") + '</div>' +
+    '<div class="cal-grid">' + cells + '</div>' +
+    dayPanel(selDay) +
+    '</section>';
+}
+
+function dayPanel(dk) {
+  const info = dayInfo(dk);
+  const nice = new Date(dk + "T00:00").toLocaleDateString("default", { weekday: "long", month: "long", day: "numeric" });
+  return '<div class="cal-panel">' +
+    '<h2>' + nice + '</h2>' +
+    (info.focus ? '<p class="hint">1% focus: ' + esc(info.focus) + '</p>' : "") +
+    (info.deadlines.length ? '<p class="hint deadline-warn">Report deadline: ' + info.deadlines.map(p => esc(p.name)).join(", ") + '</p>' : "") +
+    '<div class="row"><input id="evInput" placeholder="Add an event for this day" onkeydown="if(event.key===\'Enter\')addEvent()">' +
+    '<button class="btn" onclick="addEvent()">Add event</button></div>' +
+    (info.events.length ? '<ul class="list">' + info.events.map(e =>
+      '<li class="item"><span>' + esc(e.text) + '</span><button class="x" aria-label="Delete event" onclick="removeEvent(\'' + e.id + '\')">&times;</button></li>').join("") + '</ul>' : "") +
+    (info.tasks.length ? '<div class="divider">Tasks that day</div><ul class="list">' + info.tasks.map(t =>
+      '<li class="item"><span class="' + (t.done ? "done" : "") + '">' + esc(t.text) + '</span></li>').join("") + '</ul>' : "") +
+    (info.habitsDone ? '<p class="hint" style="margin-top:10px">' + info.habitsDone + '/' + state.habits.length + ' habits done</p>' : "") +
+    '<div class="cal-legend">' +
+      '<span><span class="cdot amber"></span>focus set</span>' +
+      '<span><span class="cdot indigo"></span>habits</span>' +
+      '<span><span class="cdot green"></span>tasks</span>' +
+      '<span><span class="cdot purple"></span>events</span>' +
+      '<span><span class="cdot red"></span>deadline</span>' +
+    '</div></div>';
+}
+
+function selectDay(dk) { selDay = dk; render(); }
+function calShift(n) { calCursor.setMonth(calCursor.getMonth() + n); render(); }
+function calToday() { calCursor = new Date(); calCursor.setDate(1); selDay = todayKey(); render(); }
+function addEvent() {
+  const el = document.getElementById("evInput"); const t = el.value.trim(); if (!t) return;
+  state.events.push({ id: uid(), date: selDay, text: t }); save();
+}
+function removeEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); }
+
+// ————— backup / restore —————
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "brain2-backup-" + todayKey() + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importData() {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "application/json";
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { state = Object.assign({}, EMPTY, JSON.parse(r.result)); save(); }
+      catch { alert("That file doesn't look like a Brain² backup."); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
